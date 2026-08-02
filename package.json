@@ -1,0 +1,21 @@
+{
+  "name": "centinela-backend",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@11.1.2",
+  "scripts": {
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "dev": "concurrently -n catalog,engagement,gateway -c blue,magenta,green \"pnpm --filter catalog-service dev\" \"pnpm --filter engagement-service dev\" \"pnpm --filter gateway dev\"",
+    "db:migrate": "pnpm --filter catalog-service db:migrate && pnpm --filter engagement-service db:migrate",
+    "db:seed": "pnpm --filter catalog-service db:seed && pnpm --filter engagement-service db:seed",
+    "build": "pnpm -r build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.2"
+  }
+}

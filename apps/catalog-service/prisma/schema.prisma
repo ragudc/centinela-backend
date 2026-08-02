@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("CATALOG_DATABASE_URL")
+}
+
+enum StockStatus {
+  IN_STOCK
+  LOW_STOCK
+  OUT_OF_STOCK
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  slug        String    @unique
+  name        String
+  description String
+  parentId    String?
+  parent      Category? @relation("CategoryToParent", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryToParent")
+  products    Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id              String      @id @default(uuid())
+  sku             String      @unique
+  name            String
+  categoryId      String
+  category        Category    @relation(fields: [categoryId], references: [id])
+  brandLine       String
+  description     String
+  indications     String[]
+  priceCOP        Int
+  currency        String      @default("COP")
+  professionalOnly Boolean    @default(true)
+  stockStatus     StockStatus @default(IN_STOCK)
+  imageUrl        String?
+  specs           Json?
+  createdAt       DateTime    @default(now())
+
+  @@map("products")
+}

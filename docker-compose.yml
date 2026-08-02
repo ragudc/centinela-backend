@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: centinela-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-centinela}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-centinela}
+      POSTGRES_DB: ${POSTGRES_USER:-centinela}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - centinela-pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-centinela}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  centinela-pgdata:

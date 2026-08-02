@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("ENGAGEMENT_DATABASE_URL")
+}
+
+enum ConversationStatus {
+  ACTIVE
+  ESCALATED
+  RESOLVED
+  CLOSED
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum EscalationStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+enum KnowledgeDocumentType {
+  POLICY
+  PRODUCT
+}
+
+model Conversation {
+  id           String              @id @default(uuid())
+  customerName  String?
+  customerEmail String?
+  channel       String              @default("web")
+  status        ConversationStatus  @default(ACTIVE)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  messages      Message[]
+  tickets       EscalationTicket[]
+
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  role           MessageRole
+  content        String
+  citedChunkIds  String[]     @default([])
+  toolCalls      Json?
+  tokenUsage     Json?
+  createdAt      DateTime     @default(now())
+
+  @@map("messages")
+  @@index([conversationId])
+}
+
+model EscalationTicket {
+  id             String            @id @default(uuid())
+  conversationId String
+  conversation   Conversation      @relation(fields: [conversationId], references: [id])
+  reason         String
+  status         EscalationStatus  @default(OPEN)
+  createdAt      DateTime          @default(now())
+  resolvedAt     DateTime?
+  assignedAgent  String?
+
+  @@map("escalation_tickets")
+  @@index([conversationId])
+}
+
+model KnowledgeDocument {
+  id        String                @id @default(uuid())
+  type      KnowledgeDocumentType
+  sourceRef String
+  title     String
+  content   String
+  updatedAt DateTime              @updatedAt
+  chunks    KnowledgeChunk[]
+
+  @@unique([type, sourceRef])
+  @@map("knowledge_documents")
+}
+
+model KnowledgeChunk {
+  id         String            @id @default(uuid())
+  documentId String
+  document   KnowledgeDocument @relation(fields: [documentId], references: [id])
+  chunkIndex Int
+  content    String
+  embedding  Unsupported("vector(384)")?
+  metadata   Json?
+
+  @@map("knowledge_chunks")
+  @@index([documentId])
+}
