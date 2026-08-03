@@ -23,6 +23,7 @@ export function chunkProduct(product: ProductForChunking): string {
 export interface PolicyChunk {
   index: number;
   content: string;
+  embeddingText: string;
 }
 
 /** Splits a policy markdown doc on H2 boundaries. Our authored policy docs are short
@@ -35,6 +36,11 @@ export function chunkPolicyMarkdown(title: string, markdown: string): PolicyChun
 
   return sections.map((section, index) => ({
     index,
+    // `content` keeps the title prefix for display/grounding — readable out of context.
     content: `${title}\n\n${section}`,
+    // `embeddingText` drops it: repeating the document title in every one of a doc's 5-6
+    // chunks diluted the mean-pooled embedding toward a generic "policy" vector that beat
+    // out single-chunk product embeddings for nearly any query, regardless of topic.
+    embeddingText: section,
   }));
 }

@@ -9,8 +9,8 @@
   "scripts": {
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
-    "dev": "concurrently -n catalog,engagement,gateway -c blue,magenta,green \"pnpm --filter catalog-service dev\" \"pnpm --filter engagement-service dev\" \"pnpm --filter gateway dev\"",
-    "db:migrate": "pnpm --filter catalog-service db:migrate && pnpm --filter engagement-service db:migrate",
+    "dev": "concurrently -n catalog,engagement,leads,gateway -c blue,magenta,yellow,green \"pnpm --filter catalog-service dev\" \"pnpm --filter engagement-service dev\" \"pnpm --filter leads-service dev\" \"pnpm --filter gateway dev\"",
+    "db:migrate": "pnpm --filter catalog-service db:migrate && pnpm --filter engagement-service db:migrate && pnpm --filter leads-service db:migrate",
     "db:seed": "pnpm --filter catalog-service db:seed && pnpm --filter engagement-service db:seed",
     "build": "pnpm -r build"
   },

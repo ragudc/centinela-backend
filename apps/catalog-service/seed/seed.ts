@@ -70,6 +70,7 @@ const products: SeedProduct[] = [
     sku: "WHP-BLUE-35",
     name: "Whiteness HP Blue 35% Kit",
     categorySlug: "blanqueamiento",
+    imageUrl: "/products/WHP-BLUE-35.jpg",
     brandLine: "FGM Esthetics",
     description:
       "Gel de blanqueamiento de consultorio a base de peróxido de hidrógeno al 35%, con espesante que reduce la sensibilidad post-operatoria y facilita el control de aplicación.",
@@ -81,6 +82,7 @@ const products: SeedProduct[] = [
     sku: "WPERFECT-10",
     name: "Whiteness Perfect 10% Kit",
     categorySlug: "blanqueamiento",
+    imageUrl: "/products/WPERFECT-10.jpg",
     brandLine: "FGM Home Care",
     description:
       "Gel de blanqueamiento supervisado para uso en casa con peróxido de carbamida al 10%, entregado por el odontólogo para tratamiento nocturno del paciente.",
@@ -92,6 +94,7 @@ const products: SeedProduct[] = [
     sku: "WSIMPLE-6",
     name: "Whiteness Simple 6% Kit",
     categorySlug: "blanqueamiento",
+    imageUrl: "/products/WSIMPLE-6.jpg",
     brandLine: "FGM Home Care",
     description:
       "Gel de blanqueamiento domiciliario de baja concentración, indicado para pacientes con sensibilidad previa o como protocolo de mantenimiento prolongado.",
@@ -103,6 +106,7 @@ const products: SeedProduct[] = [
     sku: "DESENS-KF-2",
     name: "Desensibilize KF 2%",
     categorySlug: "blanqueamiento",
+    imageUrl: "/products/DESENS-KF-2.jpg",
     brandLine: "FGM Home Care",
     description:
       "Gel desensibilizante a base de nitrato de potasio y fluoruro de sodio, indicado antes o después de sesiones de blanqueamiento para controlar la sensibilidad dental.",
@@ -114,6 +118,7 @@ const products: SeedProduct[] = [
     sku: "VITTRA-APS-KIT",
     name: "Vittra APS Unique Starter Kit",
     categorySlug: "resinas-compuestas",
+    imageUrl: "/products/VITTRA-APS-KIT.jpg",
     brandLine: "FGM Esthetics",
     description:
       "Resina compuesta universal de tecnología APS (Advanced Polymerization System) con un solo tono de alta capacidad de mimetismo óptico, kit inicial para restauraciones directas.",
@@ -126,6 +131,7 @@ const products: SeedProduct[] = [
     sku: "ELORA-APS-5",
     name: "Elóra APS Kit (5 tonos)",
     categorySlug: "resinas-compuestas",
+    imageUrl: "/products/ELORA-APS-5.jpg",
     brandLine: "FGM Esthetics",
     description:
       "Resina compuesta nanoparticulada de alta estética con sistema de 5 tonos, formulada para restauraciones directas de alta exigencia estética en dientes anteriores.",
@@ -137,6 +143,7 @@ const products: SeedProduct[] = [
     sku: "AMBAR-UNI-APS",
     name: "Ambar Universal APS (jeringa)",
     categorySlug: "resinas-compuestas",
+    imageUrl: "/products/AMBAR-UNI-APS.jpg",
     brandLine: "FGM Esthetics",
     description:
       "Resina compuesta universal de uso general para restauraciones directas, con buena resistencia al desgaste y facilidad de pulido.",
@@ -148,6 +155,7 @@ const products: SeedProduct[] = [
     sku: "AMBAR-APS-BLEACH",
     name: "Ambar APS Bleach",
     categorySlug: "resinas-compuestas",
+    imageUrl: "/products/AMBAR-APS-BLEACH.jpg",
     brandLine: "FGM Esthetics",
     description:
       "Resina compuesta en tono bleach para restauraciones en dientes previamente blanqueados o de tono naturalmente muy claro.",
@@ -159,6 +167,7 @@ const products: SeedProduct[] = [
     sku: "QUAZAR-5G",
     name: "Quazar 5G Lámpara de Fotocurado LED",
     categorySlug: "lamparas-fotocurado",
+    imageUrl: "/products/QUAZAR-5G.jpg",
     brandLine: "FGM Esthetics",
     description:
       "Lámpara de fotocurado LED inalámbrica de alta irradiancia, compatible con la mayoría de resinas y cementos fotopolimerizables del mercado.",
@@ -170,6 +179,7 @@ const products: SeedProduct[] = [
     sku: "AIKKON-CM-KIT",
     name: "Aikkon Cone Morse Kit de Fijación",
     categorySlug: "implantes",
+    imageUrl: "/products/AIKKON-CM-KIT.jpg",
     brandLine: "FGM Implants",
     description:
       "Sistema de implante de conexión cono morse con superficie tratada para osteointegración, indicado para rehabilitación unitaria y múltiple.",
@@ -181,6 +191,7 @@ const products: SeedProduct[] = [
     sku: "ARCSYS-ABUT-KIT",
     name: "Arcsys Kit de Pilar Protésico",
     categorySlug: "implantes",
+    imageUrl: "/products/ARCSYS-ABUT-KIT.jpg",
     brandLine: "FGM Implants",
     description:
       "Kit de componentes protésicos para el sistema Arcsys, con conexión sin hexágono que favorece estabilidad y sellado biológico.",
@@ -192,6 +203,7 @@ const products: SeedProduct[] = [
     sku: "VEZZA-FIX-KIT",
     name: "Vezza Kit de Fijación de Implante",
     categorySlug: "implantes",
+    imageUrl: "/products/VEZZA-FIX-KIT.jpg",
     brandLine: "FGM Implants",
     description:
       "Sistema de implante cónico de instalación versátil, indicado tanto para protocolos convencionales como de carga inmediata en hueso de calidad adecuada.",
@@ -204,6 +216,7 @@ const products: SeedProduct[] = [
     sku: "AIKKON-GS-KIT",
     name: "Aikkon Kit de Cirugía Guiada",
     categorySlug: "cirugia-guiada",
+    imageUrl: "/products/AIKKON-GS-KIT.jpg",
     brandLine: "FGM Digital",
     description:
       "Kit completo de fresas e instrumental guiado compatible con planificación digital, para instalación precisa de implantes Aikkon mediante guía quirúrgica.",
@@ -215,6 +228,7 @@ const products: SeedProduct[] = [
     sku: "NANOSYNT-05",
     name: "Nanosynt Injerto Óseo 0.5g",
     categorySlug: "biomateriales",
+    imageUrl: "/products/NANOSYNT-05.jpg",
     brandLine: "FGM Implants",
     description:
       "Biomaterial sintético osteoconductor de fosfato de calcio, indicado para regeneración ósea guiada en defectos de tamaño pequeño a moderado.",
@@ -226,6 +240,7 @@ const products: SeedProduct[] = [
     sku: "NANOSYNT-10",
     name: "Nanosynt Injerto Óseo 1.0g",
     categorySlug: "biomateriales",
+    imageUrl: "/products/NANOSYNT-10.jpg",
     brandLine: "FGM Implants",
     description:
       "Biomaterial sintético osteoconductor de fosfato de calcio en presentación de mayor volumen, para regeneración ósea en defectos moderados a extensos.",
@@ -237,6 +252,7 @@ const products: SeedProduct[] = [
     sku: "PROT-SCREW-UNI",
     name: "Kit Universal de Tornillos Protésicos",
     categorySlug: "protesis",
+    imageUrl: "/products/PROT-SCREW-UNI.jpg",
     brandLine: "FGM Implants",
     description:
       "Kit de tornillos protésicos de repuesto compatibles con las principales conexiones del portafolio de implantes distribuido, para uso en laboratorio y consultorio.",
@@ -248,6 +264,7 @@ const products: SeedProduct[] = [
     sku: "IOS-SCANNER",
     name: "Escáner Intraoral (modelo distribuido)",
     categorySlug: "cad-cam",
+    imageUrl: "/products/IOS-SCANNER.jpg",
     brandLine: "FGM Digital",
     description:
       "Escáner intraoral de alta precisión para captura de impresiones digitales, integrable con flujo de trabajo de cirugía guiada y prótesis digital.",
@@ -260,6 +277,7 @@ const products: SeedProduct[] = [
     sku: "PRINT3D-DESK",
     name: "Impresora 3D de Escritorio (modelo distribuido)",
     categorySlug: "cad-cam",
+    imageUrl: "/products/PRINT3D-DESK.jpg",
     brandLine: "FGM Digital",
     description:
       "Impresora 3D de resina para uso en consultorio o laboratorio, indicada para impresión de guías quirúrgicas, modelos de estudio y férulas.",
@@ -271,6 +289,7 @@ const products: SeedProduct[] = [
     sku: "WITSMILE-SONIC",
     name: "Witsmile Cepillo Sónico",
     categorySlug: "higiene-oral",
+    imageUrl: "/products/WITSMILE-SONIC.jpg",
     brandLine: "FGM Home Care",
     description:
       "Cepillo dental sónico recargable para recomendación a pacientes, con múltiples intensidades y cabezal indicado para mantenimiento post-tratamiento.",

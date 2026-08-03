@@ -1,11 +1,11 @@
-import type { Message } from "../../prisma/generated/client/index.js";
+import type { Message, Prisma } from "../../prisma/generated/client/index.js";
 import { prisma } from "../prisma.js";
 import { env } from "../env.js";
-import { anthropic, ANTHROPIC_MODEL } from "./claudeClient.js";
 import { embedText } from "./embeddings.js";
 import { retrieveRelevantChunks } from "./retrieval.js";
 import { buildSystemPrompt } from "./promptBuilder.js";
-import { chatTools } from "./tools.js";
+import { streamMockCompletion } from "./mockCompletion.js";
+import { streamGroqCompletion } from "./groqCompletion.js";
 
 const RECENT_MESSAGES_LIMIT = 10;
 const RETRIEVED_CHUNKS_LIMIT = 5;
@@ -51,33 +51,55 @@ export async function runChatTurn(
   });
   const orderedHistory = history.reverse();
 
-  const stream = anthropic.messages.stream({
-    model: ANTHROPIC_MODEL,
-    max_tokens: 1024,
-    system: systemPrompt,
-    tools: chatTools,
-    messages: orderedHistory.map((message) => ({
-      role: message.role === "USER" ? "user" : "assistant",
+  let assistantText: string;
+  let toolCallLog: Array<{ name: string; input: Prisma.InputJsonValue }>;
+  let tokenUsage: { inputTokens: number; outputTokens: number } | null;
+
+  if (env.ANTHROPIC_MOCK) {
+    // Explicit opt-out of any network call — canned reply grounded in the same retrieved
+    // chunks, so the rest of the pipeline (tool-call side effects, SSE streaming) still runs.
+    const mockResult = await streamMockCompletion(userText, retrievedChunks, (delta) =>
+      events.onDelta?.(delta),
+    );
+    assistantText = mockResult.text.trim();
+    toolCallLog = mockResult.toolCalls;
+    tokenUsage = null;
+  } else {
+    const groqMessages = orderedHistory.map((message) => ({
+      role: message.role === "USER" ? ("user" as const) : ("assistant" as const),
       content: message.content,
-    })),
-  });
+    }));
 
-  stream.on("text", (delta) => events.onDelta?.(delta));
-
-  const finalMessage = await stream.finalMessage();
-
-  const textBlocks = finalMessage.content.filter((block) => block.type === "text");
-  const toolUseBlocks = finalMessage.content.filter((block) => block.type === "tool_use");
-  const assistantText = textBlocks.map((block) => block.text).join("\n").trim();
+    try {
+      // Free real-LLM path (see docs/architecture — Groq replaces the paid Claude call by
+      // default; ANTHROPIC_API_KEY/claudeClient.ts stays available for when there's credit).
+      const groqResult = await streamGroqCompletion(systemPrompt, groqMessages, (delta) =>
+        events.onDelta?.(delta),
+      );
+      assistantText = groqResult.text;
+      toolCallLog = groqResult.toolCalls as Array<{ name: string; input: Prisma.InputJsonValue }>;
+      tokenUsage = null;
+    } catch (error) {
+      // Missing/invalid GROQ_API_KEY, rate limit, or network failure — fall back to the same
+      // mock used when ANTHROPIC_MOCK=true instead of surfacing an SSE error event.
+      console.warn(
+        "[chatTurn] Groq completion failed, falling back to mock:",
+        error instanceof Error ? error.message : error,
+      );
+      const mockResult = await streamMockCompletion(userText, retrievedChunks, (delta) =>
+        events.onDelta?.(delta),
+      );
+      assistantText = mockResult.text.trim();
+      toolCallLog = mockResult.toolCalls;
+      tokenUsage = null;
+    }
+  }
 
   let conversationStatusUpdate: "ESCALATED" | undefined;
-  const toolCallLog: Array<{ name: string; input: unknown }> = [];
 
-  for (const block of toolUseBlocks) {
-    toolCallLog.push({ name: block.name, input: block.input });
-
-    if (block.name === "recommend_product") {
-      const input = block.input as { sku: string; reason: string };
+  for (const call of toolCallLog) {
+    if (call.name === "recommend_product") {
+      const input = call.input as { sku: string; reason: string };
       const productMeta = await lookupProductMetadata(input.sku);
       events.onRecommendation?.({
         sku: input.sku,
@@ -87,8 +109,8 @@ export async function runChatTurn(
       });
     }
 
-    if (block.name === "escalate_to_human") {
-      const input = block.input as { reason: string };
+    if (call.name === "escalate_to_human") {
+      const input = call.input as { reason: string };
       conversationStatusUpdate = "ESCALATED";
       await prisma.escalationTicket.create({
         data: { conversationId, reason: input.reason },
@@ -111,10 +133,7 @@ export async function runChatTurn(
       content: assistantText || "(sin respuesta de texto — ver acciones registradas)",
       citedChunkIds: retrievedChunks.map((chunk) => chunk.id),
       toolCalls: toolCallLog.length > 0 ? toolCallLog : undefined,
-      tokenUsage: {
-        inputTokens: finalMessage.usage.input_tokens,
-        outputTokens: finalMessage.usage.output_tokens,
-      },
+      tokenUsage: tokenUsage ?? undefined,
     },
   });
 

@@ -98,7 +98,7 @@ async function seedPolicyChunks() {
     await prisma.knowledgeChunk.deleteMany({ where: { documentId: document.id } });
     const chunks = chunkPolicyMarkdown(title, markdown);
     for (const chunk of chunks) {
-      const embedding = await embedText(chunk.content);
+      const embedding = await embedText(chunk.embeddingText);
       const chunkId = crypto.randomUUID();
       await prisma.$executeRaw`
         INSERT INTO knowledge_chunks (id, "documentId", "chunkIndex", content, embedding, metadata)

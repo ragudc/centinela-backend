@@ -1,4 +1,10 @@
-import type { FastifyInstance } from "fastify";
+import type {
+  FastifyBaseLogger,
+  FastifyInstance,
+  RawReplyDefaultExpression,
+  RawRequestDefaultExpression,
+  RawServerDefault,
+} from "fastify";
 import { prisma } from "../prisma.js";
 import { runChatTurn } from "../rag/chatTurn.js";
 
@@ -13,7 +19,20 @@ function sseWrite(raw: NodeJS.WritableStream, event: string, data: unknown) {
   raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
 
-export function registerChatStreamRoute(fastify: FastifyInstance) {
+// Generic over Logger so this accepts a Fastify instance built with a concrete
+// loggerInstance (e.g. Fastify({ loggerInstance: pinoLogger })) — the handler only
+// uses request.log.error/reply.hijack, which every FastifyBaseLogger-compatible
+// instance provides, but the concrete instance type isn't structurally assignable
+// to the plain (FastifyBaseLogger-defaulted) FastifyInstance due to contravariance
+// in route registration methods.
+export function registerChatStreamRoute<Logger extends FastifyBaseLogger>(
+  fastify: FastifyInstance<
+    RawServerDefault,
+    RawRequestDefaultExpression<RawServerDefault>,
+    RawReplyDefaultExpression<RawServerDefault>,
+    Logger
+  >,
+) {
   fastify.post<{ Body: ChatStreamBody }>("/chat/stream", async (request, reply) => {
     const { message, customerName, customerEmail } = request.body;
     let conversationId = request.body.conversationId;

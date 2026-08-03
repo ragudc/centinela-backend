@@ -15,6 +15,7 @@ const gateway = new ApolloGateway({
     subgraphs: [
       { name: "catalog", url: env.CATALOG_SERVICE_URL },
       { name: "engagement", url: env.ENGAGEMENT_SERVICE_URL },
+      { name: "leads", url: env.LEADS_SERVICE_URL },
     ],
     // Subgraphs may still be starting up — retry instead of failing composition immediately.
     pollIntervalInMs: 5000,
