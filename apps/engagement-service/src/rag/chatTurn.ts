@@ -42,6 +42,39 @@ export async function runChatTurn(
 
   const queryEmbedding = await embedText(userText);
   const retrievedChunks = await retrieveRelevantChunks(queryEmbedding, RETRIEVED_CHUNKS_LIMIT);
+
+  // No relevant chunks found above the similarity threshold — skip the LLM entirely to
+  // prevent hallucination from parametric knowledge. Respond deterministically and escalate.
+  if (retrievedChunks.length === 0) {
+    const noInfoText =
+      "No tengo información disponible sobre ese tema en nuestra base de conocimiento. " +
+      "Te conectaré con un asesor que podrá ayudarte.";
+    const noInfoChunks: Array<{ name: string; input: Prisma.InputJsonValue }> = [
+      { name: "escalate_to_human", input: { reason: userText } },
+    ];
+
+    events.onDelta?.(noInfoText);
+
+    await prisma.conversation.update({
+      where: { id: conversationId },
+      data: { status: "ESCALATED" },
+    });
+    await prisma.escalationTicket.create({
+      data: { conversationId, reason: userText },
+    });
+    events.onEscalation?.(userText);
+
+    return prisma.message.create({
+      data: {
+        conversationId,
+        role: "ASSISTANT",
+        content: noInfoText,
+        citedChunkIds: [],
+        toolCalls: noInfoChunks,
+      },
+    });
+  }
+
   const systemPrompt = buildSystemPrompt(env.BRAND_NAME, retrievedChunks);
 
   const history = await prisma.message.findMany({
@@ -124,6 +157,14 @@ export async function runChatTurn(
       where: { id: conversationId },
       data: { status: conversationStatusUpdate },
     });
+  }
+
+  // If the model only emitted a tool call (no text) and escalated, send a canned message
+  // so the client always receives at least one delta — otherwise the conversation goes silent.
+  if (!assistantText && conversationStatusUpdate === "ESCALATED") {
+    assistantText =
+      "No tengo información disponible sobre ese tema. Te conectaré con un asesor que podrá ayudarte.";
+    events.onDelta?.(assistantText);
   }
 
   const assistantMessage = await prisma.message.create({

@@ -10,6 +10,11 @@ export interface RetrievedChunk {
   distance: number;
 }
 
+// Cosine distance threshold above which a chunk is considered irrelevant.
+// all-MiniLM-L6-v2 produces L2-normalised vectors; distance ranges 0–2.
+// Chunks with distance > 0.6 are too dissimilar to ground a factual answer.
+const MAX_DISTANCE = 0.6;
+
 async function retrieveByType(
   queryEmbedding: number[],
   documentType: "PRODUCT" | "POLICY",
@@ -27,6 +32,7 @@ async function retrieveByType(
     FROM knowledge_chunks kc
     JOIN knowledge_documents kd ON kd.id = kc."documentId"
     WHERE kd.type = ${documentType}::"KnowledgeDocumentType"
+      AND kc.embedding <=> ${vectorLiteral}::vector < ${MAX_DISTANCE}
     ORDER BY kc.embedding <=> ${vectorLiteral}::vector
     LIMIT ${limit}
   `;
